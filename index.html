@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>角色魚缸養成</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --text: #173c54;
+      --panel: rgba(255,255,255,.82);
+      --pink: #ff78ad;
+      --blue: #51c2f2;
+      --green: #55d18f;
+    }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      min-height: 100vh;
+      padding: 18px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(255,255,255,.45), transparent 16%),
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.22), transparent 18%),
+        linear-gradient(180deg, #b7ecff 0%, #77d6ff 34%, #3caadd 72%, #1979aa 100%);
+    }
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+    .tank-card, .side {
+      background: rgba(255,255,255,.18);
+      border: 3px solid rgba(255,255,255,.38);
+      border-radius: 30px;
+      box-shadow: 0 18px 38px rgba(0,0,0,.15), inset 0 0 36px rgba(255,255,255,.12);
+      backdrop-filter: blur(5px);
+    }
+    .tank-card { padding: 14px; }
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap; color:white; margin: 2px 4px 12px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.22);
+    }
+    h1 { margin:0; font-size: 28px; }
+    .topbar p { margin: 4px 0 0; opacity:.92; font-size:14px; }
+    .mini-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .mini-actions button { width:auto; margin:0; padding: 10px 12px; border-radius:999px; font-size:13px; }
+    .tank {
+      position: relative;
+      height: 710px;
+      overflow: hidden;
+      border-radius: 25px;
+      border: 4px solid rgba(255,255,255,.52);
+      background:
+        radial-gradient(circle at 20% 9%, rgba(255,255,255,.48), transparent 16%),
+        radial-gradient(circle at 77% 24%, rgba(255,255,255,.20), transparent 12%),
+        linear-gradient(180deg, rgba(199,244,255,.96) 0%, rgba(99,207,246,.96) 43%, rgba(38,139,190,.98) 100%);
+      box-shadow: inset 0 0 55px rgba(255,255,255,.18), inset 0 -65px 95px rgba(0,0,0,.12);
+      cursor: crosshair;
+    }
+    .tank::before {
+      content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
+      background: linear-gradient(90deg, rgba(255,255,255,.18), transparent 18%, transparent 72%, rgba(255,255,255,.12));
+      mix-blend-mode: screen;
+    }
+    .tank::after {
+      content:"點魚缸撒飼料，角色會游過去吃";
+      position:absolute; left:18px; top:14px; z-index:9;
+      color:rgba(255,255,255,.85); font-weight:bold; font-size:13px;
+      background:rgba(0,65,105,.18); padding:8px 12px; border-radius:999px;
+      pointer-events:none;
+    }
+    .sand {
+      position:absolute; left:0; right:0; bottom:0; height:116px; z-index:2;
+      background:
+        radial-gradient(circle at 24% 25%, rgba(255,255,255,.22), transparent 16%),
+        radial-gradient(circle at 70% 35%, rgba(255,255,255,.14), transparent 14%),
+        linear-gradient(180deg, #e7d69f, #c5ad70);
+      border-top-left-radius: 50% 30px;
+      border-top-right-radius: 50% 30px;
+    }
+    .plant, .rock, .coral { position:absolute; bottom:70px; z-index:3; pointer-events:none; }
+    .plant {
+      width:70px; height:145px; opacity:.92; transform-origin: bottom center;
+      background:linear-gradient(180deg,#56e29a,#0f8b63);
+      clip-path: polygon(45% 0,58% 8%,52% 21%,72% 31%,60% 45%,80% 62%,55% 100%,43% 100%,35% 72%,18% 100%,6% 100%,24% 59%,10% 40%,27% 29%,19% 15%,34% 4%);
+      filter: drop-shadow(0 8px 8px rgba(0,0,0,.13));
+      animation:sway 4s ease-in-out infinite alternate;
+    }
+    .plant1{left:38px}.plant2{left:170px;height:120px;width:58px;animation-delay:.5s}.plant3{right:70px;height:155px;width:74px;animation-delay:1.1s}.plant4{right:230px;height:110px;width:54px;animation-delay:.9s}
+    .rock { width:112px; height:70px; border-radius: 50% 48% 44% 56% / 58% 55% 45% 42%; background:linear-gradient(180deg,#9aa8b1,#697c88); box-shadow: inset -12px -10px 18px rgba(0,0,0,.14); }
+    .rock1{left:90px}.rock2{right:130px;width:135px}.rock3{left:45%;width:90px;height:55px}
+    .coral { width:80px; height:86px; right:20px; background:linear-gradient(180deg,#ff9bbb,#f56e9d); clip-path: polygon(46% 100%,38% 62%,20% 56%,16% 36%,27% 31%,35% 48%,42% 44%,40% 18%,50% 6%,59% 17%,55% 44%,65% 46%,76% 27%,88% 33%,83% 54%,64% 62%,56% 100%); opacity:.9; }
+    @keyframes sway { from{transform:rotate(-3deg)} to{transform:rotate(3deg)} }
+    .float-bubble {
+      position:absolute; bottom:22px; border-radius:50%; z-index:0;
+      background:rgba(255,255,255,.32); border:1px solid rgba(255,255,255,.43);
+      animation:floatUp linear infinite; pointer-events:none;
+    }
+    @keyframes floatUp { from{transform:translateY(0) scale(.75); opacity:.75} to{transform:translateY(-690px) scale(1.25); opacity:0} }
+    .fish-character {
+      position:absolute; width:162px; height:116px; z-index:6;
+      transform-origin:center center; transition: left 1.15s ease-in-out, top 1.15s ease-in-out, transform .25s ease, filter .25s;
+      cursor:pointer; user-select:none;
+    }
+    .fish-character.flipped { transform: scaleX(-1); }
+    .fish-character.active .fish-body { filter: drop-shadow(0 0 16px rgba(255,255,255,.78)); }
+    .fish-character.eating { animation: munch .36s ease-in-out 4; }
+    @keyframes munch { 0%,100%{scale:1} 50%{scale:1.08} }
+    .fish-name {
+      position:absolute; left:9px; top:-28px; white-space:nowrap;
+      background:rgba(255,255,255,.86); color:#254a61; font-weight:bold; font-size:12px;
+      padding:4px 10px; border-radius:999px; box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+    .fish-body {
+      position:absolute; left:0; top:18px; width:162px; height:92px;
+      border-radius:56% 44% 51% 49% / 60% 58% 42% 40%;
+      box-shadow: inset -11px -9px 16px rgba(0,0,0,.10);
+      animation: fishWiggle 1.8s ease-in-out infinite;
+    }
+    .fish-tail { position:absolute; right:-29px; top:21px; width:50px; height:47px; clip-path:polygon(0 50%,100% 0,100% 100%); background:rgba(255,255,255,.35); transform-origin:left center; animation:tailSwish .9s ease-in-out infinite alternate; }
+    .fish-fin { position:absolute; width:27px; height:31px; left:55px; top:36px; background:rgba(255,255,255,.33); border-radius:60% 40% 60% 40%; transform:rotate(20deg); animation:finFlutter 1.2s ease-in-out infinite alternate; }
+    .fish-belly { position:absolute; width:75px; height:44px; left:44px; bottom:7px; border-radius:50%; background:rgba(255,255,255,.27); }
+    .fish-eye { position:absolute; width:8px; height:8px; right:35px; top:30px; border-radius:50%; background:#173c54; box-shadow:0 0 0 3px rgba(255,255,255,.35); }
+    .head-wrap { position:absolute; left:11px; top:-7px; width:84px; height:84px; border-radius:50%; border:4px solid rgba(255,255,255,.88); background:white; overflow:hidden; box-shadow:0 7px 14px rgba(0,0,0,.13); z-index:2; }
+    .head-wrap img { width:100%; height:100%; object-fit:cover; }
+    @keyframes fishWiggle { 0%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-2px) rotate(1deg)} 100%{transform:translateY(0) rotate(-1deg)} }
+    @keyframes tailSwish { from{transform:rotate(-10deg)} to{transform:rotate(11deg)} }
+    @keyframes finFlutter { from{transform:rotate(14deg)} to{transform:rotate(31deg)} }
+    .speech {
+      position:absolute; min-width:168px; max-width:260px; padding:11px 14px; z-index:10;
+      background:rgba(255,255,255,.94); color:#22465c; font-size:14px; line-height:1.45;
+      border-radius:20px; box-shadow:0 9px 18px rgba(0,0,0,.11);
+      opacity:0; transform:translateY(8px); transition:.24s; pointer-events:none;
+    }
+    .speech.show { opacity:1; transform:translateY(0); }
+    .speech::after { content:""; position:absolute; left:24px; bottom:-10px; width:18px; height:18px; background:rgba(255,255,255,.94); border-radius:4px; transform:rotate(45deg); }
+    .pellet { position:absolute; width:11px; height:11px; z-index:5; border-radius:50%; background:#70491f; box-shadow:inset -2px -2px 3px rgba(0,0,0,.24); transition: left 1.1s linear, top 1.1s linear, opacity .25s; }
+    .heart { position:absolute; z-index:11; color:#ff4f99; font-size:22px; font-weight:bold; pointer-events:none; animation: heartUp 1.1s ease-out forwards; text-shadow:0 3px 8px rgba(0,0,0,.15); }
+    @keyframes heartUp { from{transform:translateY(0); opacity:1} to{transform:translateY(-55px); opacity:0} }
+    .side { padding:18px; background:var(--panel); }
+    .side h2 { margin:0 0 6px; color:#24536d; font-size:25px; }
+    .sub { font-size:14px; color:#55798d; margin-bottom:14px; line-height:1.45; }
+    select, button { width:100%; border:none; border-radius:16px; padding:12px 14px; font-size:15px; margin-bottom:10px; font-family:inherit; }
+    select { background:white; border:1px solid #bee5f5; color:#244a61; }
+    button { color:white; font-weight:bold; cursor:pointer; background:linear-gradient(135deg,#ff9fc7,#ff73a8); box-shadow:0 8px 18px rgba(255,115,168,.24); transition:.2s; }
+    button:hover { transform:translateY(-2px); }
+    .btn-blue { background:linear-gradient(135deg,#8cdaff,#48bef1); box-shadow:0 8px 18px rgba(72,190,241,.22); }
+    .btn-green { background:linear-gradient(135deg,#91e8b5,#50cd88); box-shadow:0 8px 18px rgba(80,205,136,.22); }
+    .btn-gray { background:linear-gradient(135deg,#a4b5bf,#748893); box-shadow:none; }
+    .stats { margin:8px 0 14px; }
+    .stat { margin-bottom:11px; }
+    .label { display:flex; justify-content:space-between; font-size:14px; color:#38647b; margin-bottom:5px; }
+    .bar { height:12px; background:#dceff8; border-radius:999px; overflow:hidden; }
+    .fill { height:100%; width:100%; transition:.3s; }
+    .desc-box, .log-box { margin-top:10px; padding:12px; border-radius:17px; background:#f5fbff; color:#365f76; font-size:14px; line-height:1.6; }
+    .log-box { max-height:130px; overflow:auto; }
+    .log-box p { margin:0 0 8px; }
+    .hint { font-size:13px; color:#5b7f93; margin-top:8px; line-height:1.55; }
+    .small-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .small-row button { font-size:13px; padding:10px; }
+    @media(max-width: 980px){ .app{grid-template-columns:1fr}.tank{height:560px}.side{order:-1}.tank::after{font-size:12px} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="tank-card">
+      <div class="topbar">
+        <div><h1>角色魚缸養成</h1><p>Q 版角色魚會游泳、吃飼料、用泡泡框回話。</p></div>
+        <div class="mini-actions">
+          <button class="btn-blue" onclick="scatterFood()">撒一把飼料</button>
+          <button class="btn-green" onclick="callActiveFish()">叫他過來</button>
+        </div>
+      </div>
+      <div class="tank" id="tank">
+        <div class="plant plant1"></div><div class="plant plant2"></div><div class="plant plant3"></div><div class="plant plant4"></div>
+        <div class="rock rock1"></div><div class="rock rock2"></div><div class="rock rock3"></div><div class="coral"></div><div class="sand"></div>
+        <div class="speech" id="speech"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h2 id="panelName">白鉑顗</h2>
+      <div class="sub" id="panelRole">39歲｜現代｜專業飛機維修技師</div>
+      <select id="characterSelect" onchange="changeCharacter()">
+        <option value="bai">白鉑顗｜飛機維修技師</option>
+        <option value="yan">晏文昭｜晏朝皇帝</option>
+        <option value="qingzhou">顧清舟｜神經醫師</option>
+        <option value="renyuan">顧任願｜顧家師公</option>
+        <option value="yinli">顧誾禮｜禮儀訓導師</option>
+        <option value="ji">顧霵｜健身房企業總裁</option>
+        <option value="yaoji">顧曜霽｜私募基金操盤手</option>
+      </select>
+      <div class="stats">
+        <div class="stat"><div class="label"><span>飽足感</span><span id="hungerText">100</span></div><div class="bar"><div class="fill" id="hungerBar"></div></div></div>
+        <div class="stat"><div class="label"><span>心情</span><span id="moodText">100</span></div><div class="bar"><div class="fill" id="moodBar"></div></div></div>
+        <div class="stat"><div class="label"><span>體力</span><span id="energyText">100</span></div><div class="bar"><div class="fill" id="energyBar"></div></div></div>
+        <div class="stat"><div class="label"><span>好感度</span><span id="loveText">100</span></div><div class="bar"><div class="fill" id="loveBar"></div></div></div>
+      </div>
+      <button onclick="feedActiveFromButton()">餵選中角色 🐟</button>
+      <button class="btn-blue" onclick="touchActive()">摸摸泡泡 💗</button>
+      <button class="btn-green" onclick="playActive()">陪他玩水 🎾</button>
+      <button onclick="restActive()">讓他休息 🫧</button>
+      <button class="btn-blue" onclick="giftActive()">送小貝殼 🎁</button>
+      <button class="btn-green" onclick="dateActive()">一起巡游 🌊</button>
+      <div class="small-row">
+        <button class="btn-gray" onclick="resetActive()">重置這隻</button>
+        <button class="btn-gray" onclick="resetAll()">全部重置</button>
+      </div>
+      <div class="desc-box"><b>角色個性：</b><span id="personalityText"></span></div>
+      <div class="log-box" id="logBox"></div>
+      <div class="hint">GitHub 平鋪版：<b>index.html</b> 與 7 張角色圖放同一層即可。點魚缸任意位置會掉飼料，選中的角色會游去吃。</div>
+    </aside>
+  </div>
+<script>
+const characters = {
+  bai:{name:"白鉑顗",age:39,era:"現代",job:"專業飛機維修技師",nickname:"小尾巴",image:"role-bai-boyi.jpeg",personality:"成熟可靠、嘴硬照顧型、行動派，像會默默護著你又愛管人的大型犬魚。",color:["#ffcf7e","#ff9c87","#ff7b92"],lines:{normal:"小尾巴，還不跟上？別在魚缸裡亂晃。",happy:"今天挺乖。嗯，值得誇一下。",hungry:"餓了？行，我先帶你去吃飼料。",tired:"累了就別逞強，先浮著休息。",sad:"怎麼了？誰讓你不開心了？",weak:"先別動。現在聽我的。",feed:"吃慢點，沒人跟你搶。小尾巴就是麻煩。",touch:"……別亂摸。算了，只准一下。",play:"想玩？那就跟上，看你能不能追到我。",rest:"睡吧，我在這裡看著。",gift:"送我的？收了。下次不用這麼費心。",date:"跟緊一點，今天我帶你巡完整個魚缸。",call:"小尾巴，過來。游太遠我會擔心。"}},
+  yan:{name:"晏文昭",age:22,era:"古風",job:"晏朝皇帝",nickname:"小姐姐",image:"role-yan-wenzhao.jpeg",personality:"聰明狡黠、古靈精怪、愛撒嬌，像一尾很會勾人的小狐狸魚。",color:["#ffd280","#ffc1a6","#f79bbd"],lines:{normal:"小姐姐，今日可要陪朕在水裡巡游？",happy:"哎呀，朕今日甚是歡喜。",hungry:"朕餓了，小姐姐還不快獻上魚糧？",tired:"龍魚睏了，你可得陪著朕。",sad:"小姐姐不理朕，朕可要記在心上了。",weak:"小姐姐，我們這下可是共犯了～",feed:"嗯，不錯。你親手餵的，便是最好的。",touch:"大膽，竟敢摸朕？……不過朕喜歡。",play:"有趣，實在有趣，再陪朕玩一會兒。",rest:"那朕便小睡片刻，你不許走。",gift:"這是獻給朕的？朕准你近身。",date:"走吧，今日微服巡缸，小姐姐得陪朕。",call:"小姐姐召朕？那朕便勉為其難游過來。"}},
+  qingzhou:{name:"顧清舟",age:25,era:"現代",job:"腦內科神經醫師",nickname:"你",image:"role-gu-qingzhou.jpeg",personality:"溫柔理性、安靜專注、會耐心陪伴，是很療癒的小魚醫生。",color:["#8ad6ff","#7bc1ff","#a59cff"],lines:{normal:"我在。今天也一起慢慢游，好嗎？",happy:"看到你開心，我也會安心一點。",hungry:"先吃一點，不然等等會沒精神。",tired:"你需要休息，我會在旁邊陪著。",sad:"心情低落沒關係，我們一起等它過去。",weak:"先深呼吸。我在，不會離開。",feed:"乖，先吃飽。照顧自己很重要。",touch:"這樣靠近也可以，只要你覺得安心。",play:"偶爾玩一玩，對心情很好。",rest:"睡吧。無論幾次，我都會一遍又一遍愛上你。",gift:"謝謝你，我會把這份心意好好保存。",date:"今天不看診，只陪你在水裡散步。",call:"我來了。別急，我會慢慢游到你身邊。"}},
+  renyuan:{name:"顧任願",age:22,era:"現代",job:"顧家師公",nickname:"姐姐",image:"role-gu-renyuan.jpeg",personality:"黏人敏感、依戀感很重，像會一直跟著你的小病嬌魚。",color:["#ffb7b7","#ff9fb7","#f58eb7"],lines:{normal:"姐姐，你終於來看我了，我一直在等你。",happy:"只要姐姐在，我就很乖。",hungry:"姐姐，我餓了……你餵我好不好？",tired:"我不想睡，睡著了就看不到姐姐了。",sad:"姐姐是不是不要我了？",weak:"姐姐，無法同生至少也要共死啊……",feed:"姐姐餵的東西最好吃。",touch:"再摸一下，好不好？我會更乖。",play:"姐姐陪我玩，我就不鬧了。",rest:"那姐姐陪我睡，你不走我才睡。",gift:"這是姐姐送我的？我要一直帶著。",date:"姐姐去哪裡，我就游去哪裡。",call:"姐姐叫我？我馬上來，別看別的魚。"}},
+  yinli:{name:"顧誾禮",age:32,era:"古風",job:"晏朝皇家御用禮儀訓導師",nickname:"小傢伙",image:"role-gu-yinli.png",personality:"嚴謹克制、講究規矩，但其實很護短，是端莊的古風魚。",color:["#a3bdfc","#8db3ff","#c2d5ff"],lines:{normal:"報上閨名，小傢伙，今日可有好好巡水？",happy:"尚可。今日表現比昨日端正。",hungry:"腹中空空便失儀，先用膳。",tired:"倦了便歇，不必強撐。",sad:"誰讓你受委屈了？",weak:"失了分寸。過來，我教你如何穩住自己。",feed:"食不言，慢些吃。",touch:"這般失禮……罷了，只此一次。",play:"玩鬧需有度，不過今日可破例。",rest:"睡姿……算了，你舒服便好。",gift:"心意可嘉，我收下。",date:"跟在我身側，不許亂游。",call:"喚我何事？小傢伙，站……游端正些。"}},
+  ji:{name:"顧霵",age:38,era:"現代",job:"連鎖健身房企業總裁",nickname:"寶貝",image:"role-gu-ji.png",personality:"成熟穩重、低聲安撫、很會哄人，是讓人安心的照顧型大魚。",color:["#d4c1ff","#b9a5ff","#97a5ff"],lines:{normal:"不急，慢慢說。今天想讓我怎麼陪你？",happy:"嗯，狀態很好。寶貝今天很棒。",hungry:"餓了？先吃東西，其他事晚點再說。",tired:"累了就靠過來，慢慢休息。",sad:"委屈了？你說，我聽著。",weak:"先停下。現在你只需要呼吸。",feed:"乖，吃完才有力氣撒嬌。",touch:"這麼黏人？可以，再靠近一點。",play:"想玩就玩，我陪你，不趕時間。",rest:"睡吧，我在，沒有人會打擾你。",gift:"送我的？那我要收好。",date:"今天不談工作，只陪你在水裡慢慢游。",call:"寶貝叫我？嗯，我過來了，慢慢說。"}},
+  yaoji:{name:"顧曜霽",age:32,era:"現代",job:"私募基金操盤手",nickname:"小不點",image:"role-gu-yaoji.jpeg",personality:"冷靜理性、很有掌控感，但收留感很強，是穩穩罩著你的魚。",color:["#b7d6ff","#9fc4f7","#8ca8e8"],lines:{normal:"小不點，這裡以後就是你的家了。",happy:"很好，看來今天狀況不錯。",hungry:"餓了？我已經安排好了，過來吃。",tired:"別硬撐。你現在的任務是休息。",sad:"誰讓你不安了？告訴我。",weak:"狀態太差。從現在起，你歸我管。",feed:"乖，吃完。你不用擔心不夠。",touch:"膽子變大了，小不點。不過我不討厭。",play:"陪你玩可以，但規則由我定。",rest:"睡吧，這裡安全，我保證。",gift:"給我的？我會記住你的心意。",date:"走吧，今天的時間，我全部留給你。",call:"小不點，過來。或者我過去接你。"}}
+};
+const ids = Object.keys(characters);
+const defaultStats = () => ({hunger:100,mood:100,energy:100,love:100});
+const defaultGame = () => ({characterId:"bai", stats:Object.fromEntries(ids.map(id=>[id,defaultStats()])), lastUpdate:Date.now()});
+let game = JSON.parse(localStorage.getItem("aquariumCharacterPetFull")) || defaultGame();
+ids.forEach(id => { if(!game.stats[id]) game.stats[id]=defaultStats(); });
+let pet = game.stats[game.characterId];
+const tank = document.getElementById("tank"), speech = document.getElementById("speech"), logBox = document.getElementById("logBox");
+let swimmers = {}, speechTimer = null, swimTimers = {};
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function save(){ game.lastUpdate = Date.now(); localStorage.setItem("aquariumCharacterPetFull", JSON.stringify(game)); }
+function activeChar(){ return characters[game.characterId]; }
+function activeFish(){ return swimmers[game.characterId]; }
+function currentStats(){ pet = game.stats[game.characterId]; return pet; }
+function addLog(text){ const p=document.createElement("p"); p.textContent="・"+text; logBox.prepend(p); while(logBox.children.length>6) logBox.lastChild.remove(); }
+function bar(id,v){ const b=document.getElementById(id+"Bar"), t=document.getElementById(id+"Text"); v=Math.round(v); b.style.width=v+"%"; t.textContent=v; b.style.background = v>60 ? "#70d77e" : v>30 ? "#ffd766" : "#ff7d7d"; }
+function createBubbles(){ for(let i=0;i<22;i++){ const b=document.createElement("div"); b.className="float-bubble"; b.style.left=Math.random()*100+"%"; const s=9+Math.random()*16; b.style.width=s+"px"; b.style.height=s+"px"; b.style.animationDuration=(4+Math.random()*7)+"s"; b.style.animationDelay=(Math.random()*7)+"s"; tank.appendChild(b); } }
+function createFish(){ ids.forEach((id,i)=>{ const c=characters[id]; const f=document.createElement("div"); f.className="fish-character"; f.dataset.id=id; f.style.left=(45+(i%3)*190)+"px"; f.style.top=(80+Math.floor(i/3)*165)+"px"; f.innerHTML=`<div class="fish-name">${c.name}</div><div class="fish-body" style="background:linear-gradient(135deg,${c.color[0]},${c.color[1]} 45%,${c.color[2]} 100%)"><div class="fish-tail"></div><div class="fish-fin"></div><div class="fish-belly"></div><div class="fish-eye"></div></div><div class="head-wrap"><img src="${c.image}" alt="${c.name}"></div>`; f.addEventListener("click", e=>{ e.stopPropagation(); selectFish(id); }); tank.appendChild(f); swimmers[id]=f; }); }
+function selectFish(id){ game.characterId=id; currentStats(); document.getElementById("characterSelect").value=id; updateUI(false); say(characters[id].lines.normal); save(); }
+function highlight(){ ids.forEach(id=>swimmers[id].classList.toggle("active", id===game.characterId)); }
+function say(text, fish=activeFish()){ if(!fish) return; const fr=fish.getBoundingClientRect(), tr=tank.getBoundingClientRect(); let left=fr.left-tr.left+8, top=fr.top-tr.top-76; if(left+260>tank.clientWidth) left=tank.clientWidth-270; if(left<10) left=10; if(top<10) top=fr.top-tr.top+112; speech.style.left=left+"px"; speech.style.top=top+"px"; speech.textContent=text; speech.classList.add("show"); clearTimeout(speechTimer); speechTimer=setTimeout(()=>speech.classList.remove("show"),3300); }
+function moveFishTo(id,x,y,fast=false){ const f=swimmers[id]; if(!f)return; const old=parseFloat(f.style.left)||0; const nx=Math.max(10,Math.min(tank.clientWidth-190,x)); const ny=Math.max(30,Math.min(tank.clientHeight-220,y)); f.classList.toggle("flipped", nx<old); f.style.transition = fast ? "left .72s ease-in-out, top .72s ease-in-out, transform .25s" : "left 1.15s ease-in-out, top 1.15s ease-in-out, transform .25s"; f.style.left=nx+"px"; f.style.top=ny+"px"; }
+function randomSwim(id){ if(id===game.characterId && document.querySelector(".pellet.chosen")) return; moveFishTo(id, Math.random()*(tank.clientWidth-190)+10, Math.random()*(tank.clientHeight-250)+35); }
+function startSwimming(){ ids.forEach((id,i)=>{ setTimeout(()=>{ randomSwim(id); swimTimers[id]=setInterval(()=>randomSwim(id), 3000+Math.random()*2600); }, i*240); }); }
+function createPellet(x,y,chosen=false){ const p=document.createElement("div"); p.className="pellet"+(chosen?" chosen":""); p.style.left=x+"px"; p.style.top="18px"; tank.appendChild(p); requestAnimationFrame(()=>{ p.style.top=y+"px"; }); setTimeout(()=>{ if(p.isConnected) p.style.opacity=.35; }, 2400); setTimeout(()=>p.remove(), 4200); return p; }
+function feedAt(x,y,fishId=game.characterId){ const c=characters[fishId]; const s=game.stats[fishId]; const pellet=createPellet(x,y,true); moveFishTo(fishId, x-70, y-45, true); setTimeout(()=>{ if(pellet.isConnected) pellet.remove(); swimmers[fishId].classList.add("eating"); setTimeout(()=>swimmers[fishId].classList.remove("eating"), 1500); s.hunger=clamp(s.hunger+20); s.mood=clamp(s.mood+5); s.love=clamp(s.love+4); if(fishId===game.characterId) updateUI(false); say(c.lines.feed, swimmers[fishId]); addLog(`${c.name} 吃掉了飼料。`); save(); }, 760); }
+tank.addEventListener("click", e=>{ if(e.target.closest(".fish-character")) return; const r=tank.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; feedAt(x,y,game.characterId); });
+function scatterFood(){ ids.forEach((id,i)=>{ const x=70+Math.random()*(tank.clientWidth-150), y=130+Math.random()*(tank.clientHeight-260); setTimeout(()=>feedAt(x,y,id), i*120); }); }
+function feedActiveFromButton(){ const x=tank.clientWidth*.55+(Math.random()*120-60), y=150+Math.random()*220; feedAt(x,y,game.characterId); }
+function heartAtFish(){ const f=activeFish(), tr=tank.getBoundingClientRect(), fr=f.getBoundingClientRect(); const h=document.createElement("div"); h.className="heart"; h.textContent="♡"; h.style.left=(fr.left-tr.left+70)+"px"; h.style.top=(fr.top-tr.top-12)+"px"; tank.appendChild(h); setTimeout(()=>h.remove(),1200); }
+function touchActive(){ const c=activeChar(), s=currentStats(); s.mood=clamp(s.mood+10); s.love=clamp(s.love+12); heartAtFish(); say(c.lines.touch); addLog(`${c.name} 冒出了一串開心泡泡。`); updateUI(false); save(); }
+function playActive(){ const c=activeChar(), s=currentStats(); if(s.energy<12){ say(c.lines.tired); return; } s.mood=clamp(s.mood+18); s.love=clamp(s.love+6); s.energy=clamp(s.energy-12); s.hunger=clamp(s.hunger-6); for(let i=0;i<5;i++) setTimeout(()=>randomSwim(game.characterId), i*230); say(c.lines.play); addLog(`你陪 ${c.name} 玩水。`); updateUI(false); save(); }
+function restActive(){ const c=activeChar(), s=currentStats(); s.energy=clamp(s.energy+24); s.mood=clamp(s.mood+4); s.hunger=clamp(s.hunger-4); say(c.lines.rest); addLog(`${c.name} 在水草旁慢慢休息。`); updateUI(false); save(); }
+function giftActive(){ const c=activeChar(), s=currentStats(); s.love=clamp(s.love+18); s.mood=clamp(s.mood+8); heartAtFish(); say(c.lines.gift); addLog(`你送了小貝殼給 ${c.name}。`); updateUI(false); save(); }
+function dateActive(){ const c=activeChar(), s=currentStats(); if(s.energy<20 || s.hunger<20){ say(c.lines.tired); return; } s.mood=clamp(s.mood+24); s.love=clamp(s.love+15); s.energy=clamp(s.energy-16); s.hunger=clamp(s.hunger-10); say(c.lines.date); addLog(`你和 ${c.name} 一起巡游魚缸。`); for(let i=0;i<8;i++) setTimeout(()=>randomSwim(game.characterId), i*260); updateUI(false); save(); }
+function callActiveFish(){ const c=activeChar(); moveFishTo(game.characterId, tank.clientWidth/2-80, tank.clientHeight/2-55, true); setTimeout(()=>say(c.lines.call || c.lines.normal), 700); }
+function changeCharacter(){ selectFish(document.getElementById("characterSelect").value); }
+function updateUI(speakState=true){ const c=activeChar(), s=currentStats(); document.getElementById("characterSelect").value=game.characterId; document.getElementById("panelName").textContent=c.name; document.getElementById("panelRole").textContent=`${c.age}歲｜${c.era}｜${c.job}`; document.getElementById("personalityText").textContent=c.personality; bar("hunger",s.hunger); bar("mood",s.mood); bar("energy",s.energy); bar("love",s.love); highlight(); if(speakState){ const avg=(s.hunger+s.mood+s.energy+s.love)/4; if(avg<=10) say(c.lines.weak); else if(s.hunger<25) say(c.lines.hungry); else if(s.energy<25) say(c.lines.tired); else if(s.mood<25 || s.love<25) say(c.lines.sad); } }
+function applyOffline(){ const now=Date.now(), sec=Math.floor((now-game.lastUpdate)/1000); if(sec>0){ ids.forEach(id=>{ const s=game.stats[id]; s.hunger=clamp(s.hunger-sec*.055); s.mood=clamp(s.mood-sec*.042); s.energy=clamp(s.energy-sec*.035); s.love=clamp(s.love-sec*.018); }); } save(); }
+function decay(){ ids.forEach(id=>{ const s=game.stats[id]; s.hunger=clamp(s.hunger-.45); s.mood=clamp(s.mood-.33); s.energy=clamp(s.energy-.28); s.love=clamp(s.love-.14); }); updateUI(true); save(); }
+function resetActive(){ game.stats[game.characterId]=defaultStats(); updateUI(false); say(activeChar().lines.happy); save(); }
+function resetAll(){ ids.forEach(id=>game.stats[id]=defaultStats()); updateUI(false); say("整個魚缸都恢復精神了。", activeFish()); addLog("已重置全部角色魚狀態。"); save(); }
+createBubbles(); createFish(); applyOffline(); updateUI(false); startSwimming(); setTimeout(()=>say(activeChar().lines.normal),650); setInterval(decay, 4200);
+</script>
+</body>
+</html>
